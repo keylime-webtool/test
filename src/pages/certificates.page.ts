@@ -7,35 +7,46 @@ export class CertificatesPage extends BasePage {
     super(world);
   }
 
+  get pageTitle(): Locator {
+    return this.heading(1, /^Certificates$/);
+  }
+
   get certificateTable(): Locator {
-    return this.getByTestId("certificate-table");
+    return this.locator("table.data-table");
   }
 
-  get expiryWarnings(): Locator {
-    return this.getByTestId("expiry-warnings");
-  }
-
-  get validCount(): Locator {
-    return this.getByTestId("valid-count");
-  }
-
-  get warningCount(): Locator {
-    return this.getByTestId("warning-count");
-  }
-
-  get expiredCount(): Locator {
-    return this.getByTestId("expired-count");
+  get tableRows(): Locator {
+    return this.certificateTable.locator("tbody tr");
   }
 
   certificateRow(index: number): Locator {
-    return this.locator(`[data-testid="certificate-table"] tbody tr:nth-child(${index + 1})`);
+    return this.tableRows.nth(index);
   }
 
-  downloadButton(format: string): Locator {
-    return this.getByTestId(`download-${format}`);
+  kpiCard(title: string): Locator {
+    return this.locator(".kpi-card").filter({ hasText: title });
+  }
+
+  /** FR-050: All / EK / AK / mTLS type filter. */
+  get typeFilterGroup(): Locator {
+    return this.getByRole("group", { name: "Certificate type filter" });
+  }
+
+  typeFilterButton(type: string): Locator {
+    return this.typeFilterGroup.getByRole("button", { name: type, exact: true });
+  }
+
+  get expiryTimelineSection(): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, /90-Day Expiry Timeline/i),
+    });
   }
 
   async goto(): Promise<void> {
     await this.navigateTo("/certificates");
+  }
+
+  async filterByType(type: string): Promise<void> {
+    await this.typeFilterButton(type).click();
   }
 }

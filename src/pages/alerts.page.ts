@@ -7,95 +7,88 @@ export class AlertsPage extends BasePage {
     super(world);
   }
 
+  get pageTitle(): Locator {
+    return this.heading(1, /Alert Center/i);
+  }
+
   get alertTable(): Locator {
-    return this.getByRole("table", { name: /alerts/i });
+    return this.locator("table.data-table");
+  }
+
+  get tableRows(): Locator {
+    return this.alertTable.locator("tbody tr");
   }
 
   alertRow(index: number): Locator {
-    return this.alertTable.getByRole("row").nth(index);
+    return this.tableRows.nth(index);
   }
 
-  alertSeverity(id: string): Locator {
-    return this.getByTestId(`alert-severity-${id}`);
+  alertRowByText(text: string): Locator {
+    return this.tableRows.filter({ hasText: text }).first();
   }
 
-  alertStatus(id: string): Locator {
-    return this.getByTestId(`alert-status-${id}`);
+  get actionsHeader(): Locator {
+    return this.alertTable.locator("thead").filter({ hasText: /Actions/i });
   }
 
-  get criticalCard(): Locator {
-    return this.getByTestId("summary-card-critical");
+  severityKpi(title: "Critical" | "Warnings" | "Info"): Locator {
+    // KpiCard renders the interactive variant as a plain div without an
+    // aria-label — match on the card title text instead.
+    return this.locator(".kpi-card").filter({ hasText: title }).first();
   }
 
-  get highCard(): Locator {
-    return this.getByTestId("summary-card-high");
+  get severityFilter(): Locator {
+    return this.getByLabel("Filter by severity");
   }
 
-  get mediumCard(): Locator {
-    return this.getByTestId("summary-card-medium");
+  get stateFilter(): Locator {
+    return this.getByLabel("Filter by state");
   }
 
-  get lowCard(): Locator {
-    return this.getByTestId("summary-card-low");
+  get typeFilter(): Locator {
+    return this.getByLabel("Filter by type");
   }
 
-  get acknowledgeButton(): Locator {
-    return this.getByRole("button", { name: /acknowledge/i });
+  get showAllAlertsButton(): Locator {
+    return this.getByRole("button", { name: "Show All Alerts" });
   }
 
-  get investigateButton(): Locator {
-    return this.getByRole("button", { name: /investigate/i });
+  actionButton(row: Locator, action: string): Locator {
+    return row.getByRole("button", { name: action, exact: true });
   }
 
-  get resolveButton(): Locator {
-    return this.getByRole("button", { name: /resolve/i });
+  rowStateBadge(row: Locator): Locator {
+    return row.locator(".status-badge").first();
   }
 
-  get dismissButton(): Locator {
-    return this.getByRole("button", { name: /dismiss/i });
+  escalatedBadge(row: Locator): Locator {
+    return row.getByText(/Escalated ×\d+/);
   }
 
-  get escalateButton(): Locator {
-    return this.getByRole("button", { name: /escalate/i });
+  get errorAlert(): Locator {
+    return this.getByRole("alert");
+  }
+
+  /** FR-085 distribution pie charts. */
+  pieSection(title: string): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, title),
+    });
   }
 
   async goto(): Promise<void> {
     await this.navigateTo("/alerts");
   }
 
-  async acknowledge(): Promise<void> {
-    await this.acknowledgeButton.click();
+  async filterBySeverity(severity: string): Promise<void> {
+    await this.severityFilter.selectOption(severity);
   }
 
-  async investigate(): Promise<void> {
-    await this.investigateButton.click();
+  async filterByState(state: string): Promise<void> {
+    await this.stateFilter.selectOption(state);
   }
 
-  async resolve(): Promise<void> {
-    await this.resolveButton.click();
-  }
-
-  async dismiss(): Promise<void> {
-    await this.dismissButton.click();
-  }
-
-  async escalate(): Promise<void> {
-    await this.escalateButton.click();
-  }
-
-  async transitionToAcknowledged(): Promise<void> {
-    await this.acknowledge();
-  }
-
-  async transitionToInvestigating(): Promise<void> {
-    await this.investigate();
-  }
-
-  async transitionToResolved(): Promise<void> {
-    await this.resolve();
-  }
-
-  async transitionToDismissed(): Promise<void> {
-    await this.dismiss();
+  async filterByType(type: string): Promise<void> {
+    await this.typeFilter.selectOption(type);
   }
 }

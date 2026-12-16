@@ -7,40 +7,47 @@ export class AuditLogPage extends BasePage {
     super(world);
   }
 
+  get pageTitle(): Locator {
+    return this.heading(1, /Audit Log/i);
+  }
+
   get auditTable(): Locator {
-    return this.getByRole("table", { name: /audit/i });
+    return this.locator("table.data-table");
+  }
+
+  get tableRows(): Locator {
+    return this.auditTable.locator("tbody tr");
   }
 
   auditRow(index: number): Locator {
-    return this.auditTable.getByRole("row").nth(index);
+    return this.tableRows.nth(index);
   }
 
-  eventType(index: number): Locator {
-    return this.auditRow(index).getByTestId("event-type");
+  tableHeader(name: string): Locator {
+    return this.auditTable.locator("thead th, thead .data-table__th").filter({
+      hasText: name,
+    });
   }
 
-  user(index: number): Locator {
-    return this.auditRow(index).getByTestId("user");
+  /** FR-061: tamper-evident hash-chain status badge. */
+  get chainVerifiedBadge(): Locator {
+    return this.getByText(/Chain Verified/i);
   }
 
-  action(index: number): Locator {
-    return this.auditRow(index).getByTestId("action");
+  get chainBrokenBadge(): Locator {
+    return this.getByText(/Chain Broken/i);
   }
 
-  timestamp(index: number): Locator {
-    return this.auditRow(index).getByTestId("timestamp");
+  get severityFilter(): Locator {
+    return this.getByLabel("Filter by severity");
   }
 
-  get hashChainStatus(): Locator {
-    return this.getByTestId("hash-chain-status");
+  get exportCsvButton(): Locator {
+    return this.getByRole("button", { name: "Export CSV" });
   }
 
-  get exportButton(): Locator {
-    return this.getByRole("button", { name: /export/i });
-  }
-
-  get verifyButton(): Locator {
-    return this.getByRole("button", { name: /verify/i });
+  get exportJsonButton(): Locator {
+    return this.getByRole("button", { name: "Export JSON" });
   }
 
   async goto(): Promise<void> {

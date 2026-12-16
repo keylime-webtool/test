@@ -7,36 +7,41 @@ export class CertificateDetailPage extends BasePage {
     super(world);
   }
 
-  get subject(): Locator {
-    return this.getByTestId("certificate-subject");
+  get backButton(): Locator {
+    return this.getByLabel("Back to certificates list");
   }
 
-  get issuer(): Locator {
-    return this.getByTestId("certificate-issuer");
+  get pageTitle(): Locator {
+    return this.heading(1, /Certificate/i);
   }
 
-  get serialNumber(): Locator {
-    return this.getByTestId("certificate-serial-number");
+  get detailsSection(): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, /Certificate Details/i),
+    });
   }
 
-  get validFrom(): Locator {
-    return this.getByTestId("certificate-valid-from");
+  get certificateField(): Locator {
+    return this.locator(".cert-detail__field");
   }
 
-  get validUntil(): Locator {
-    return this.getByTestId("certificate-valid-until");
+  get certificateLabel(): Locator {
+    return this.locator(".cert-detail__label");
   }
 
-  get status(): Locator {
-    return this.getByTestId("certificate-status");
+  get certificateValue(): Locator {
+    return this.locator(".cert-detail__value");
   }
 
   get downloadPemButton(): Locator {
-    return this.getByRole("button", { name: "Download PEM" });
+    // The PEM button carries aria-label="Download certificate in PEM
+    // format", which overrides its text as the accessible name.
+    return this.getByLabel("Download certificate in PEM format");
   }
 
   get downloadDerButton(): Locator {
-    return this.getByRole("button", { name: "Download DER" });
+    // Both export buttons carry aria-labels that override their text.
+    return this.getByLabel("Download certificate in DER format");
   }
 
   async gotoCertificate(id: string): Promise<void> {

@@ -7,32 +7,38 @@ export class AttestationsPage extends BasePage {
     super(world);
   }
 
+  get pageTitle(): Locator {
+    return this.heading(1, /Attestation Analytics/i);
+  }
+
+  kpiCard(title: string): Locator {
+    return this.locator(".kpi-card").filter({ hasText: title });
+  }
+
+  get failureCategorizationSection(): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, /Failure Categorization/i),
+    });
+  }
+
+  get hourlyVolumeSection(): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, /Hourly Volume/i),
+    });
+  }
+
+  get correlatedIncidentsSection(): Locator {
+    return this.locator(".section").filter({
+      has: this.heading(2, /Correlated Incidents/i),
+    });
+  }
+
   get failuresTable(): Locator {
-    return this.getByTestId("failures-table");
+    return this.failureCategorizationSection.locator("table.data-table");
   }
 
-  get timelineChart(): Locator {
-    return this.getByTestId("timeline-chart");
-  }
-
-  get timeRangeSelector(): Locator {
-    return this.getByTestId("time-range-selector");
-  }
-
-  get totalCount(): Locator {
-    return this.getByTestId("total-count");
-  }
-
-  get passedCount(): Locator {
-    return this.getByTestId("passed-count");
-  }
-
-  get failedCount(): Locator {
-    return this.getByTestId("failed-count");
-  }
-
-  summaryCard(title: string): Locator {
-    return this.getByTestId(`summary-card-${title}`);
+  get emptyState(): Locator {
+    return this.getByText("No failures recorded");
   }
 
   async goto(): Promise<void> {

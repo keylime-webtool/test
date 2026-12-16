@@ -38,8 +38,13 @@ jobs:
       - name: Install test dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install chrome --with-deps
+      # GitHub-hosted runners ship Google Chrome preinstalled, and the
+      # suite drives it via channel: "chrome". Playwright 1.52 cannot
+      # install its own browser packages on ubuntu-26.04 (unknown
+      # platform for ffmpeg), so the explicit install step is skipped
+      # and the system Chrome is verified instead.
+      - name: Verify Google Chrome is available
+        run: google-chrome --version
 
       - name: Install frontend dependencies
         run: cd frontend && npm ci
@@ -52,16 +57,31 @@ jobs:
           npx mockoon-cli start --data backend/test-data/verifier.json --port 3000 &
           npx mockoon-cli start --data backend/test-data/registrar.json --port 3001 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
-          for i in $(seq 1 30); do curl -sf http://localhost:3001/v3/agents/ > /dev/null 2>&1 && break || sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://localhost:3001/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
+
+      # The backend seeds the mock alert fleet only when enabled in the
+      # persisted settings (main.rs defaults seed_mock_data to false).
+      # The alert lifecycle, audit-chain, and alert-metrics scenarios
+      # depend on the seeded alerts.
+      - name: Prepare backend settings
+        run: |
+          cat > e2e-settings.toml <<'EOF'
+          seed_mock_data = true
+          EOF
 
       - name: Start backend
         run: |
           cd backend && ./target/release/keylime-webtool-backend &
           for i in $(seq 1 90); do curl -sf http://localhost:8080/api/kpis > /dev/null 2>&1 && break || sleep 1; done
         env:
+          KEYLIME_WEBTOOL_CONFIG: ${{ github.workspace }}/e2e-settings.toml
           KEYLIME_VERIFIER_URL: http://localhost:3000
           KEYLIME_REGISTRAR_URL: http://localhost:3001
           DATABASE_URL: "sqlite::memory:"
+          JWT_SECRET: test-secret-key
+          ANONYMOUS_VIEWER: "true"
+          SIEM_PROMETHEUS_ENABLED: "true"
+          NOTIFICATIONS_ALLOW_UNSIGNED: "true"
 
       - name: Start frontend
         run: |
@@ -72,6 +92,7 @@ jobs:
         run: npm run test:standalone
         env:
           HEADLESS: "true"
+          JWT_SECRET: test-secret-key
 
       - name: Upload test reports
         if: always()
@@ -84,7 +105,7 @@ jobs:
   e2e-api:
     name: E2E - API Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
@@ -111,25 +132,93 @@ jobs:
           npx mockoon-cli start --data backend/test-data/verifier.json --port 3000 &
           npx mockoon-cli start --data backend/test-data/registrar.json --port 3001 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
-          for i in $(seq 1 30); do curl -sf http://localhost:3001/v3/agents/ > /dev/null 2>&1 && break || sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://localhost:3001/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
+
+      # The backend seeds the mock alert fleet only when enabled in the
+      # persisted settings (main.rs defaults seed_mock_data to false).
+      # The alert lifecycle, audit-chain, and alert-metrics scenarios
+      # depend on the seeded alerts.
+      - name: Prepare backend settings
+        run: |
+          cat > e2e-settings.toml <<'EOF'
+          seed_mock_data = true
+          EOF
 
       - name: Start backend
         run: |
           cd backend && ./target/release/keylime-webtool-backend &
           for i in $(seq 1 90); do curl -sf http://localhost:8080/api/kpis > /dev/null 2>&1 && break || sleep 1; done
         env:
+          KEYLIME_WEBTOOL_CONFIG: ${{ github.workspace }}/e2e-settings.toml
           KEYLIME_VERIFIER_URL: http://localhost:3000
           KEYLIME_REGISTRAR_URL: http://localhost:3001
           DATABASE_URL: "sqlite::memory:"
+          JWT_SECRET: test-secret-key
+          ANONYMOUS_VIEWER: "true"
+          SIEM_PROMETHEUS_ENABLED: "true"
+          NOTIFICATIONS_ALLOW_UNSIGNED: "true"
 
       - name: Run API E2E tests
         run: npm run test:api
+        env:
+          JWT_SECRET: test-secret-key
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: e2e-api-report
+          path: reports/
+          retention-days: 14
+
+  e2e-direct:
+    name: E2E - Direct Mode (backend-less)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository_owner }}/frontend
+          path: frontend
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install test dependencies
+        run: npm ci
+
+      # GitHub-hosted runners ship Google Chrome preinstalled, and the
+      # suite drives it via channel: "chrome". Playwright 1.52 cannot
+      # install its own browser packages on ubuntu-26.04 (unknown
+      # platform for ffmpeg), so the explicit install step is skipped
+      # and the system Chrome is verified instead.
+      - name: Verify Google Chrome is available
+        run: google-chrome --version
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      # Direct Mode is backend-less (FR-102): the Keylime Verifier and
+      # Registrar APIs are simulated through Playwright route interception.
+      - name: Start frontend
+        run: |
+          cd frontend && npm run dev -- --host &
+          for i in $(seq 1 30); do curl -sf http://localhost:5173 > /dev/null 2>&1 && break || sleep 1; done
+
+      - name: Run Direct Mode E2E tests
+        run: npm run test:direct
+        env:
+          HEADLESS: "true"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-direct-report
           path: reports/
           retention-days: 14
 
