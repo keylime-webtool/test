@@ -8,7 +8,6 @@ Feature: Fleet Overview KPI Dashboard
     Given the user is authenticated as "operator"
     And the backend is running with Mockoon mocks
 
-  @standalone @cockpit
   Scenario: Display fleet health KPIs
     Given the Verifier reports agents in mixed states
     When the user navigates to the "Dashboard"
@@ -30,6 +29,20 @@ Feature: Fleet Overview KPI Dashboard
     Given the user is on the "Dashboard"
     When the user clicks the "Total Agents" KPI card
     Then the browser MUST navigate to "/agents"
+
+  @standalone
+  Scenario: Timed-out KPI drill-down filters the agent list
+    Given the user is on the "Dashboard"
+    When the user clicks the "Timed-Out Attestations" KPI card
+    Then the browser URL MUST contain "state=TIMEOUT"
+
+  Scenario: Dashboard renders the Agent State Distribution section
+    Given the user is on the "Dashboard"
+    Then the dashboard MUST display the "Agent State Distribution" section
+
+  Scenario: Dashboard renders the Alert Distribution section
+    Given the user is on the "Dashboard"
+    Then the dashboard MUST display the "Alert Distribution" section
 
   @standalone @wip
   Scenario: Verifier API unreachable shows staleness indicator

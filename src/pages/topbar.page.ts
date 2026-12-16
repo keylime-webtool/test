@@ -8,30 +8,60 @@ export class TopbarPage extends BasePage {
   }
 
   get searchInput(): Locator {
-    return this.getByRole("searchbox");
+    return this.locator(".topbar").getByLabel("Search agents");
   }
 
+  /** FR-009: bell is visible to anonymous users too. */
   get notificationBell(): Locator {
-    return this.getByRole("button", { name: /notification/i });
+    return this.locator('[aria-label*="notifications" i], [aria-label="Notifications"]');
   }
 
-  get notificationCount(): Locator {
-    return this.getByTestId("notification-count");
+  unreadBadge(count: number): Locator {
+    return this.getByLabel(`${count} unread notifications`);
+  }
+
+  get notificationList(): Locator {
+    return this.getByRole("dialog").or(this.locator(".notification-list"));
   }
 
   get timeRangeSelector(): Locator {
-    return this.getByTestId("time-range-selector");
+    return this.getByRole("group", { name: "Time range selector" });
   }
 
-  get userMenu(): Locator {
-    return this.getByRole("button", { name: /user.*menu|account/i });
+  timeRangeButton(range: string): Locator {
+    return this.timeRangeSelector.getByRole("button", { name: range, exact: true });
+  }
+
+  get themeToggleButton(): Locator {
+    return this.getByLabel(/Switch to (dark|light) theme/);
+  }
+
+  get settingsButton(): Locator {
+    return this.getByLabel("Settings");
+  }
+
+  get userMenuButton(): Locator {
+    return this.getByLabel("User account");
+  }
+
+  get signOutButton(): Locator {
+    return this.getByLabel("Sign out");
+  }
+
+  get signInLink(): Locator {
+    return this.getByLabel("Sign in");
   }
 
   get hamburgerButton(): Locator {
-    return this.getByRole("button", { name: /menu|hamburger/i });
+    return this.getByLabel("Toggle sidebar");
   }
 
   async goto(): Promise<void> {
     await this.navigateTo("/");
+  }
+
+  async searchAgents(query: string): Promise<void> {
+    await this.searchInput.fill(query);
+    await this.searchInput.press("Enter");
   }
 }

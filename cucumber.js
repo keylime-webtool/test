@@ -1,7 +1,21 @@
 const profile = process.env.CUCUMBER_PROFILE || "standalone";
 
 const featurePaths = {
-  standalone: ["features/**/*.feature"],
+  standalone: [
+    "features/dashboard/**/*.feature",
+    "features/agents/**/*.feature",
+    "features/attestations/**/*.feature",
+    "features/policies/**/*.feature",
+    "features/certificates/**/*.feature",
+    "features/alerts/**/*.feature",
+    "features/performance/**/*.feature",
+    "features/audit/**/*.feature",
+    "features/integrations/**/*.feature",
+    "features/settings/**/*.feature",
+    "features/auth/**/*.feature",
+    "features/notifications/**/*.feature",
+    "features/navigation/**/*.feature",
+  ],
   cockpit: [
     "features/cockpit/**/*.feature",
     "features/dashboard/**/*.feature",
@@ -14,14 +28,17 @@ const featurePaths = {
     "features/audit/**/*.feature",
     "features/integrations/**/*.feature",
     "features/settings/**/*.feature",
+    "features/navigation/**/*.feature",
   ],
   api: ["features/api/**/*.feature"],
+  direct: ["features/direct/**/*.feature"],
 };
 
 const tagFilters = {
-  standalone: "not @cockpit and not @wip",
-  cockpit: "not @standalone-only and not @wip",
+  standalone: "not @cockpit and not @api and not @direct and not @wip",
+  cockpit: "not @standalone and not @api and not @direct and not @wip",
   api: "@api and not @wip",
+  direct: "@direct and not @wip",
 };
 
 const worldParams = {
@@ -39,6 +56,17 @@ const worldParams = {
     deploymentMode: "api-only",
     baseUrl: "http://localhost:8080",
     apiBaseUrl: "http://localhost:8080",
+  },
+  direct: {
+    deploymentMode: "direct",
+    baseUrl: "http://localhost:5173",
+    apiBaseUrl: "http://localhost:8080",
+    // Opt-in: point Direct Mode at real Keylime services. When both are
+    // set the Verifier/Registrar are NOT intercepted by Playwright; when
+    // unset (default) the Keylime APIs are simulated via route
+    // interception with the Mockoon-shaped fleet.
+    directVerifierUrl: process.env.DIRECT_VERIFIER_URL || "http://localhost:3000",
+    directRegistrarUrl: process.env.DIRECT_REGISTRAR_URL || "http://localhost:3001",
   },
 };
 

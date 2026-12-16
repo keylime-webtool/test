@@ -7,28 +7,29 @@ export class PerformancePage extends BasePage {
     super(world);
   }
 
-  get overallHealthStatus(): Locator {
-    return this.getByTestId("overall-health-status");
+  get pageTitle(): Locator {
+    return this.heading(1, /System Performance/i);
   }
 
-  get verifierMetrics(): Locator {
-    return this.getByTestId("verifier-metrics");
+  kpiCard(title: string): Locator {
+    return this.locator(".kpi-card").filter({ hasText: title });
   }
 
-  get databasePoolStats(): Locator {
-    return this.getByTestId("database-pool-stats");
+  // Performance page sections are bare h2 headings (no .section wrapper).
+  get registrarMetricsSection(): Locator {
+    return this.heading(2, /Registrar Metrics/i);
   }
 
-  get apiResponseTimes(): Locator {
-    return this.getByTestId("api-response-times");
+  get verifierClusterSection(): Locator {
+    return this.heading(2, /Verifier Cluster Metrics/i);
   }
 
-  get circuitBreakerStatus(): Locator {
-    return this.getByTestId("circuit-breaker-status");
+  get databasePoolSection(): Locator {
+    return this.heading(2, /Database Pool Status/i);
   }
 
-  get capacityUtilization(): Locator {
-    return this.getByTestId("capacity-utilization");
+  get circuitBreakerSection(): Locator {
+    return this.heading(2, /Circuit Breaker Status/i);
   }
 
   async goto(): Promise<void> {

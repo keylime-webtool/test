@@ -2,34 +2,41 @@ import type { Locator } from "playwright";
 import { BasePage } from "./base.page.js";
 import { CustomWorld } from "../support/world.js";
 
+/**
+ * The standalone SPA login page is OIDC/SAML-only (SR-001): there are no
+ * username/password fields. The backend auth endpoints are exercised
+ * through the API profile; here we validate the redirect UX.
+ */
 export class LoginPage extends BasePage {
   constructor(world: CustomWorld) {
     super(world);
   }
 
-  get usernameInput(): Locator {
-    return this.getByRole("textbox", { name: /username/i });
+  get pageTitle(): Locator {
+    return this.heading(1, /Keylime Monitoring Dashboard/i);
   }
 
-  get passwordInput(): Locator {
-    return this.locator('input[type="password"]');
+  get signInButton(): Locator {
+    return this.getByRole("button", { name: /Sign in with OIDC\/SAML/i });
   }
 
-  get loginButton(): Locator {
-    return this.getByRole("button", { name: /log\s*in|sign\s*in/i });
+  get redirectingText(): Locator {
+    return this.getByText(/Redirecting to the identity provider/i);
   }
 
   get errorMessage(): Locator {
     return this.getByRole("alert");
   }
 
+  get backToDashboardLink(): Locator {
+    return this.getByRole("link", { name: /Back to dashboard/i });
+  }
+
   async goto(): Promise<void> {
     await this.navigateTo("/login");
   }
 
-  async login(username: string, password: string): Promise<void> {
-    await this.usernameInput.fill(username);
-    await this.passwordInput.fill(password);
-    await this.loginButton.click();
+  async clickSignIn(): Promise<void> {
+    await this.signInButton.click();
   }
 }

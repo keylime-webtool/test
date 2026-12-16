@@ -7,45 +7,46 @@ export class PoliciesPage extends BasePage {
     super(world);
   }
 
+  get pageTitle(): Locator {
+    return this.heading(1, /^Policies$/);
+  }
+
   get policyTable(): Locator {
-    return this.getByTestId("policy-table");
+    return this.locator("table.data-table");
   }
 
-  get createButton(): Locator {
-    return this.getByRole("button", { name: "Create" });
+  get tableRows(): Locator {
+    return this.policyTable.locator("tbody tr");
   }
 
-  get versionBadge(): Locator {
-    return this.getByTestId("version-badge");
+  policyRow(name: string): Locator {
+    return this.tableRows.filter({ hasText: name }).first();
   }
 
-  get approvalStatus(): Locator {
-    return this.getByTestId("approval-status");
+  get searchInput(): Locator {
+    return this.getByLabel("Search policies");
   }
 
-  get approveButton(): Locator {
-    return this.getByRole("button", { name: "Approve" });
+  /** Only rendered for canWrite() roles (SR-003). */
+  get newPolicyButton(): Locator {
+    return this.getByRole("button", { name: "New Policy" });
   }
 
-  get rejectButton(): Locator {
-    return this.getByRole("button", { name: "Reject" });
+  get importButton(): Locator {
+    return this.getByRole("button", { name: "Import" });
   }
 
-  policyRow(index: number): Locator {
-    return this.locator(`[data-testid="policy-table"] tbody tr:nth-child(${index + 1})`);
-  }
-
-  policyName(name: string): Locator {
-    return this.getByText(name, { exact: true });
-  }
-
-  async createPolicy(name: string): Promise<void> {
-    await this.createButton.click();
-    await this.locator('[data-testid="policy-name-input"]').fill(name);
-    await this.getByRole("button", { name: "Save" }).click();
+  tableHeader(name: string): Locator {
+    return this.policyTable.locator("thead th, thead .data-table__th").filter({
+      hasText: name,
+    });
   }
 
   async goto(): Promise<void> {
     await this.navigateTo("/policies");
+  }
+
+  async searchPolicies(query: string): Promise<void> {
+    await this.searchInput.fill(query);
   }
 }

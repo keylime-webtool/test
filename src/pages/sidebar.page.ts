@@ -1,38 +1,44 @@
 import type { Locator } from "playwright";
 import { BasePage } from "./base.page.js";
 import { CustomWorld } from "../support/world.js";
-import { PAGE_ROUTES } from "../config/constants.js";
+import { SIDEBAR_MODULES } from "../config/constants.js";
 
-type SidebarModuleName =
-  | "Dashboard"
-  | "Agents"
-  | "Attestations"
-  | "Policies"
-  | "Certificates"
-  | "Alerts"
-  | "Performance"
-  | "Audit Log"
-  | "Integrations"
-  | "Settings";
+type SidebarModuleName = (typeof SIDEBAR_MODULES)[number];
 
 export class SidebarPage extends BasePage {
   constructor(world: CustomWorld) {
     super(world);
   }
 
+  get sidebar(): Locator {
+    return this.locator("nav[aria-label='Main navigation'], aside, nav").first();
+  }
+
   get toggleButton(): Locator {
-    return this.getByRole("button", { name: /toggle.*sidebar|menu/i });
+    return this.getByRole("button", { name: "Toggle sidebar" });
+  }
+
+  navLink(name: SidebarModuleName | string): Locator {
+    return this.sidebar.locator("a").filter({ hasText: name }).first();
   }
 
   get activeLink(): Locator {
-    return this.locator("nav a[aria-current='page'], nav a.active");
+    return this.sidebar.locator("a.sidebar__link--active, a[aria-current='page']");
   }
 
-  navLink(name: SidebarModuleName): Locator {
-    return this.getByRole("link", { name });
+  get logoLink(): Locator {
+    return this.getByRole("link", { name: "Keylime Dashboard" });
+  }
+
+  /**
+   * FR-081: Integrations nav entry carries a red indicator when an
+   * integration service is unreachable.
+   */
+  get integrationsOutageIndicator(): Locator {
+    return this.sidebar.locator("a").filter({ hasText: "Integrations" }).locator("!");
   }
 
   async goto(): Promise<void> {
-    await this.navigateTo(PAGE_ROUTES["Dashboard"]);
+    await this.navigateTo("/");
   }
 }
