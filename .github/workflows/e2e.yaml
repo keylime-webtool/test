@@ -38,8 +38,13 @@ jobs:
       - name: Install test dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install chrome --with-deps
+      # GitHub-hosted runners ship Google Chrome preinstalled, and the
+      # suite drives it via channel: "chrome". Playwright 1.52 cannot
+      # install its own browser packages on ubuntu-26.04 (unknown
+      # platform for ffmpeg), so the explicit install step is skipped
+      # and the system Chrome is verified instead.
+      - name: Verify Google Chrome is available
+        run: google-chrome --version
 
       - name: Install frontend dependencies
         run: cd frontend && npm ci
@@ -186,8 +191,13 @@ jobs:
       - name: Install test dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install chrome --with-deps
+      # GitHub-hosted runners ship Google Chrome preinstalled, and the
+      # suite drives it via channel: "chrome". Playwright 1.52 cannot
+      # install its own browser packages on ubuntu-26.04 (unknown
+      # platform for ffmpeg), so the explicit install step is skipped
+      # and the system Chrome is verified instead.
+      - name: Verify Google Chrome is available
+        run: google-chrome --version
 
       - name: Install frontend dependencies
         run: cd frontend && npm ci
