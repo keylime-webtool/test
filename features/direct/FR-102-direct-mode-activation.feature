@@ -4,9 +4,12 @@ Feature: Direct Mode activation via the environment segmented control
   I want to activate Direct Mode from the environment control
   So that the browser can talk straight to Keylime without the backend
 
+  Direct Mode is backend-less (FR-102): the profile runs without the
+  webtool backend, so this feature MUST NOT declare backend
+  dependencies. The segmented control renders entirely browser-side.
+
   Background:
-    Given the user is authenticated as "operator"
-    And the backend is running with Mockoon mocks
+    Given Direct Mode is active
 
   Scenario: Direct is one of the three environment segments
     Given the user is on the "Settings"
