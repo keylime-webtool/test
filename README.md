@@ -42,9 +42,11 @@ mockoon-cli start --data ../keylime-webtool-backend/test-data/verifier.json --po
 mockoon-cli start --data ../keylime-webtool-backend/test-data/registrar.json --port 3001 &
 ```
 
-2. Start the backend (the test suite mints HS256 JWTs signed with `JWT_SECRET`, so it MUST match):
+2. Start the backend (the test suite mints HS256 JWTs signed with `JWT_SECRET`, so it MUST match; `seed_mock_data` MUST be enabled — the alert lifecycle, audit-chain and alert-metrics scenarios depend on the seeded mock alert fleet, and the backend defaults it to false without a settings file):
 ```bash
 cd ../keylime-webtool-backend
+printf 'seed_mock_data = true\n' > /tmp/keylime-webtool-e2e.toml
+KEYLIME_WEBTOOL_CONFIG=/tmp/keylime-webtool-e2e.toml \
 KEYLIME_VERIFIER_URL=http://localhost:3000 \
 KEYLIME_REGISTRAR_URL=http://localhost:3001 \
 DATABASE_URL=sqlite::memory: \
@@ -54,6 +56,8 @@ SIEM_PROMETHEUS_ENABLED=true \
 NOTIFICATIONS_ALLOW_UNSIGNED=true \
 cargo run &
 ```
+
+   If `~/.config/keylime-webtool/settings.toml` already exists on your machine, note that its `[keylime]` URLs take precedence over the `KEYLIME_*_URL` environment variables.
 
 3. Start the frontend:
 ```bash
@@ -132,7 +136,8 @@ Backend-side variables the suite depends on: `JWT_SECRET`,
 `ANONYMOUS_VIEWER=true` (default), `SIEM_PROMETHEUS_ENABLED=true`
 (default), `NOTIFICATIONS_ALLOW_UNSIGNED=true` (notification ingestion
 scenarios; production deployments enforce SR-031 signature verification
-instead).
+instead), and `seed_mock_data=true` via `KEYLIME_WEBTOOL_CONFIG`
+(the alert fixtures; CI writes the settings file for you).
 
 ## Writing New Scenarios
 

@@ -54,11 +54,22 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:3000/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
           for i in $(seq 1 30); do curl -sf http://localhost:3001/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
 
+      # The backend seeds the mock alert fleet only when enabled in the
+      # persisted settings (main.rs defaults seed_mock_data to false).
+      # The alert lifecycle, audit-chain, and alert-metrics scenarios
+      # depend on the seeded alerts.
+      - name: Prepare backend settings
+        run: |
+          cat > e2e-settings.toml <<'EOF'
+          seed_mock_data = true
+          EOF
+
       - name: Start backend
         run: |
           cd backend && ./target/release/keylime-webtool-backend &
           for i in $(seq 1 90); do curl -sf http://localhost:8080/api/kpis > /dev/null 2>&1 && break || sleep 1; done
         env:
+          KEYLIME_WEBTOOL_CONFIG: ${{ github.workspace }}/e2e-settings.toml
           KEYLIME_VERIFIER_URL: http://localhost:3000
           KEYLIME_REGISTRAR_URL: http://localhost:3001
           DATABASE_URL: "sqlite::memory:"
@@ -118,11 +129,22 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:3000/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
           for i in $(seq 1 30); do curl -sf http://localhost:3001/v2/agents/ > /dev/null 2>&1 && break || sleep 1; done
 
+      # The backend seeds the mock alert fleet only when enabled in the
+      # persisted settings (main.rs defaults seed_mock_data to false).
+      # The alert lifecycle, audit-chain, and alert-metrics scenarios
+      # depend on the seeded alerts.
+      - name: Prepare backend settings
+        run: |
+          cat > e2e-settings.toml <<'EOF'
+          seed_mock_data = true
+          EOF
+
       - name: Start backend
         run: |
           cd backend && ./target/release/keylime-webtool-backend &
           for i in $(seq 1 90); do curl -sf http://localhost:8080/api/kpis > /dev/null 2>&1 && break || sleep 1; done
         env:
+          KEYLIME_WEBTOOL_CONFIG: ${{ github.workspace }}/e2e-settings.toml
           KEYLIME_VERIFIER_URL: http://localhost:3000
           KEYLIME_REGISTRAR_URL: http://localhost:3001
           DATABASE_URL: "sqlite::memory:"
